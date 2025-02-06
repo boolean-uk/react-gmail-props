@@ -4,14 +4,25 @@ import initialEmails from './data/emails'
 
 import './styles/App.css'
 
+import DisplayEmail from './components/DisplayEmail'
+
 const getReadEmails = emails => emails.filter(email => !email.read)
 
 const getStarredEmails = emails => emails.filter(email => email.starred)
+
+const searchEmails = (searchStr, emails) => 
+  emails.filter(
+    email => 
+      email.title.toLowerCase().includes(searchStr.toLowerCase())
+      || email.sender.toLowerCase().includes(searchStr.toLowerCase())
+  );
 
 function App() {
   const [emails, setEmails] = useState(initialEmails)
   const [hideRead, setHideRead] = useState(false)
   const [currentTab, setCurrentTab] = useState('inbox')
+  const [searchTerm, setSeachTerm] = useState("")
+  const [currentSelectedEmail, setCurrentSelectedEmail] = useState(null)
 
   const unreadEmails = emails.filter(email => !email.read)
   const starredEmails = emails.filter(email => email.starred)
@@ -34,13 +45,15 @@ function App() {
     setEmails(updatedEmails)
   }
 
-  let filteredEmails = emails
-
+  var filteredEmails = emails;
   if (hideRead) filteredEmails = getReadEmails(filteredEmails)
 
   if (currentTab === 'starred')
     filteredEmails = getStarredEmails(filteredEmails)
-
+  
+  if (searchTerm != "")
+    filteredEmails = searchEmails(searchTerm, filteredEmails);
+  
   return (
     <div className="app">
       <header className="header">
@@ -56,21 +69,23 @@ function App() {
         </div>
 
         <div className="search">
-          <input className="search-bar" placeholder="Search mail" />
+          <input className="search-bar" placeholder="Search mail" 
+            onChange={(c) => setSeachTerm(c.target.value)}
+          />
         </div>
       </header>
       <nav className="left-menu">
         <ul className="inbox-list">
           <li
             className={`item ${currentTab === 'inbox' ? 'active' : ''}`}
-            onClick={() => setCurrentTab('inbox')}
+            onClick={() => {setCurrentTab('inbox'); setCurrentSelectedEmail(null);}}
           >
             <span className="label">Inbox</span>
             <span className="count">{unreadEmails.length}</span>
           </li>
           <li
             className={`item ${currentTab === 'starred' ? 'active' : ''}`}
-            onClick={() => setCurrentTab('starred')}
+            onClick={() => {setCurrentTab('starred'); setCurrentSelectedEmail(null);}}
           >
             <span className="label">Starred</span>
             <span className="count">{starredEmails.length}</span>
@@ -87,35 +102,8 @@ function App() {
           </li>
         </ul>
       </nav>
-      <main className="emails">
-        <ul>
-          {filteredEmails.map((email, index) => (
-            <li
-              key={index}
-              className={`email ${email.read ? 'read' : 'unread'}`}
-            >
-              <div className="select">
-                <input
-                  className="select-checkbox"
-                  type="checkbox"
-                  checked={email.read}
-                  onChange={() => toggleRead(email)}
-                />
-              </div>
-              <div className="star">
-                <input
-                  className="star-checkbox"
-                  type="checkbox"
-                  checked={email.starred}
-                  onChange={() => toggleStar(email)}
-                />
-              </div>
-              <div className="sender">{email.sender}</div>
-              <div className="title">{email.title}</div>
-            </li>
-          ))}
-        </ul>
-      </main>
+      <DisplayEmail currentSelectedEmail={currentSelectedEmail} filteredEmails={filteredEmails} toggleRead={toggleRead} toggleStar={toggleStar} setCurrentSelectedEmail={setCurrentSelectedEmail} />
+
     </div>
   )
 }
