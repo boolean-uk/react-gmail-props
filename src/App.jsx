@@ -68,7 +68,7 @@ function App() {
         </div>
       </header>
       <nav className="left-menu">
-        <ul className="inbox-list">
+        <ul className="inbox-list" onClick={()=> setOpenedEmail(null)}>
           <li
             className={`item ${currentTab === 'inbox' ? 'active' : ''}`}
             onClick={() => setCurrentTab('inbox')}
