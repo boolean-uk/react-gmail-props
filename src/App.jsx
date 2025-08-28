@@ -5,7 +5,6 @@ import initialEmails from './data/emails'
 import './styles/App.css'
 // import {Header, ShowAllEmails} from './components/Emails'
 import Header from './components/Header'
-import ShowEmail from './components/Email'
 import ShowAllEmails from './components/Emails'
 import Navigation from './components/Navigation'
 
