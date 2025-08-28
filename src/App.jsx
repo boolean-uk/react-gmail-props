@@ -7,6 +7,7 @@ import './styles/App.css'
 import Header from './components/Header'
 import ShowEmail from './components/Email'
 import ShowAllEmails from './components/Emails'
+import Navigation from './components/Navigation'
 
 const getReadEmails = emails => emails.filter(email => !email.read)
 
@@ -48,34 +49,7 @@ function App() {
   return (
     <div className="app">
       <Header />
-      <nav className="left-menu">
-        <ul className="inbox-list">
-          <li
-            className={`item ${currentTab === 'inbox' ? 'active' : ''}`}
-            onClick={() => setCurrentTab('inbox')}
-          >
-            <span className="label">Inbox</span>
-            <span className="count">{unreadEmails.length}</span>
-          </li>
-          <li
-            className={`item ${currentTab === 'starred' ? 'active' : ''}`}
-            onClick={() => setCurrentTab('starred')}
-          >
-            <span className="label">Starred</span>
-            <span className="count">{starredEmails.length}</span>
-          </li>
-
-          <li className="item toggle">
-            <label htmlFor="hide-read">Hide read</label>
-            <input
-              id="hide-read"
-              type="checkbox"
-              checked={hideRead}
-              onChange={e => setHideRead(e.target.checked)}
-            />
-          </li>
-        </ul>
-      </nav>
+      <Navigation currentTab={currentTab} setCurrentTab={setCurrentTab} unreadEmails={unreadEmails} starredEmails={starredEmails} hideRead={hideRead} setHideRead={setHideRead}/>
       <ShowAllEmails filteredEmails={filteredEmails} toggleRead={toggleRead} toggleStar={toggleStar}/>
     </div>
   )

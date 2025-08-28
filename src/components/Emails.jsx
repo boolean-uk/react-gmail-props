@@ -7,7 +7,7 @@ function ShowAllEmails({filteredEmails, toggleRead, toggleStar}){
         <main className="emails">
         <ul>
           {filteredEmails.map((email, index) => {
-            return <ShowEmail key={email.id || index} email={email} index={index} toggleRead={toggleRead} toggleStar={toggleStar}/>;
+            return <ShowEmail key={index} email={email} index={index} toggleRead={toggleRead} toggleStar={toggleStar}/>;
         }
           )}
         </ul>
