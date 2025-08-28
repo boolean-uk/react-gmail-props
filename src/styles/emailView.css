@@ -1,0 +1,29 @@
+.email-view{
+    padding: 2rem;
+}
+
+.flex-row{
+    display: flex;
+    flex-direction: row;
+    gap: 2rem;
+}
+
+button{
+    border: 0;
+    background-size: cover;
+    height: 2rem;
+    width: 2rem;
+    background-image: url(https://static.vecteezy.com/system/resources/thumbnails/000/589/654/small/40_436.jpg);
+    background-color: white;
+}
+
+.email-body{
+   display: flex;
+   flex-direction: column;
+   gap: 1rem;
+}
+
+hr{
+    border-top: 1px solid #9c9c9c;
+}
+
