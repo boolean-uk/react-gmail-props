@@ -4,14 +4,20 @@ import initialEmails from './data/emails'
 
 import './styles/App.css'
 
+import Emails from './components/Emails.jsx';
+
 const getReadEmails = emails => emails.filter(email => !email.read)
 
 const getStarredEmails = emails => emails.filter(email => email.starred)
+
+
 
 function App() {
   const [emails, setEmails] = useState(initialEmails)
   const [hideRead, setHideRead] = useState(false)
   const [currentTab, setCurrentTab] = useState('inbox')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [openEmailId, setOpenEmailId] = useState(null)
 
   const unreadEmails = emails.filter(email => !email.read)
   const starredEmails = emails.filter(email => email.starred)
@@ -34,7 +40,20 @@ function App() {
     setEmails(updatedEmails)
   }
 
-  let filteredEmails = emails
+  const handleSearch = (event) => {
+    setSearchQuery(event.target.value);
+  };
+
+  const filterEmails = (query) => {
+    if (query == "") {
+      return emails
+    }
+
+    return emails.filter(email =>
+      email.title.toLowerCase().includes(searchQuery.toLowerCase()))
+  };
+
+  let filteredEmails = filterEmails(searchQuery)
 
   if (hideRead) filteredEmails = getReadEmails(filteredEmails)
 
@@ -56,7 +75,7 @@ function App() {
         </div>
 
         <div className="search">
-          <input className="search-bar" placeholder="Search mail" />
+          <input className="search-bar" placeholder="Search mail" value={searchQuery} onChange={handleSearch}/>
         </div>
       </header>
       <nav className="left-menu">
@@ -87,35 +106,7 @@ function App() {
           </li>
         </ul>
       </nav>
-      <main className="emails">
-        <ul>
-          {filteredEmails.map((email, index) => (
-            <li
-              key={index}
-              className={`email ${email.read ? 'read' : 'unread'}`}
-            >
-              <div className="select">
-                <input
-                  className="select-checkbox"
-                  type="checkbox"
-                  checked={email.read}
-                  onChange={() => toggleRead(email)}
-                />
-              </div>
-              <div className="star">
-                <input
-                  className="star-checkbox"
-                  type="checkbox"
-                  checked={email.starred}
-                  onChange={() => toggleStar(email)}
-                />
-              </div>
-              <div className="sender">{email.sender}</div>
-              <div className="title">{email.title}</div>
-            </li>
-          ))}
-        </ul>
-      </main>
+      <Emails filteredEmails={filteredEmails} toggleRead={toggleRead} toggleStar={toggleStar} activeEmailId={openEmailId} setActiveEmailId={setOpenEmailId}/>
     </div>
   )
 }
