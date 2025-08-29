@@ -1,0 +1,63 @@
+.email-component {
+  display: grid;
+  grid-template-columns: 30px 30px 150px 1fr;
+  padding: 10px;
+  background-color: white;
+  font-size: 0.9rem;
+  border-bottom: solid 1px #00000020;
+}
+
+.email-component:first-child {
+  border-top: solid 1px #00000020;
+}
+
+
+.email-component:hover {
+  box-shadow: -1px 1px 2px 0 #00000040;
+  z-index: 1;
+}
+
+.email-component.read {
+  background-color: rgb(240, 240, 240);
+}
+
+.email-component.unread {
+  font-weight: 600;
+}
+
+
+
+.email-component .title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.email-component .star-checkbox {
+  appearance: none;
+  position: relative;
+  display: grid;
+  align-content: center;
+}
+
+.email-component .star-checkbox:focus {
+  outline: none;
+}
+
+.email-component .star-checkbox:checked::before,
+.email-component .star-checkbox::before {
+  content: '';
+  background-size: cover;
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  top: -3px;
+}
+
+.email-component .star-checkbox::before {
+  background-image: url(https://www.gstatic.com/images/icons/material/system/2x/star_border_black_20dp.png);
+}
+
+.email-component .star-checkbox:checked::before {
+  background-image: url(https://www.gstatic.com/images/icons/material/system/2x/star_googyellow500_20dp.png);
+}

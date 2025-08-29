@@ -1,0 +1,9 @@
+.emails > ul {
+  list-style: none;
+  display: grid;
+}
+
+.emails {
+  grid-area: emails;
+  padding: 10px 0;
+}
