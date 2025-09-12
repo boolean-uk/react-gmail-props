@@ -36,14 +36,25 @@ function App() {
     setEmails(updatedEmails)
   }
 
-
-
+  
   let filteredEmails = emails
-
+  
   if (hideRead) filteredEmails = getReadEmails(filteredEmails)
-
-  if (currentTab === 'starred')
-    filteredEmails = getStarredEmails(filteredEmails)
+    
+    if (currentTab === 'starred')
+      filteredEmails = getStarredEmails(filteredEmails)
+    
+    const handleSearch = event => {
+      const query = event.target.value.toLowerCase();
+      const filtered = initialEmails.filter(email =>
+        email.title.toLowerCase().includes(query.toLowerCase()));
+      setEmails(filtered);
+      if (filtered.length === 0) {
+        setEmails(initialEmails);
+      }
+      filteredEmails = filtered;
+    }
+    
 
   return (
     <div className="app">
@@ -60,7 +71,7 @@ function App() {
         </div>
 
         <div className="search">
-          <input className="search-bar" placeholder="Search mail" />
+          <input className="search-bar" onChange={handleSearch} placeholder="Search mail" />
         </div>
       </header>
       <nav className="left-menu">
