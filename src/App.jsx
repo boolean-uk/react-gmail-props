@@ -49,9 +49,6 @@ function App() {
       const filtered = initialEmails.filter(email =>
         email.title.toLowerCase().includes(query.toLowerCase()));
       setEmails(filtered);
-      if (filtered.length === 0) {
-        setEmails(initialEmails);
-      }
       filteredEmails = filtered;
     }
     
