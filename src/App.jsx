@@ -1,40 +1,30 @@
 import { useState } from 'react'
 
 import initialEmails from './data/emails'
+import EmailList from './components/EmailListComponent'
+import EmailView from './components/EmailViewComponent'
 
 import './styles/App.css'
 
 const getReadEmails = emails => emails.filter(email => !email.read)
-
 const getStarredEmails = emails => emails.filter(email => email.starred)
 
 function App() {
+
   const [emails, setEmails] = useState(initialEmails)
   const [hideRead, setHideRead] = useState(false)
   const [currentTab, setCurrentTab] = useState('inbox')
+  const [search, setSearch] = useState('')
+  const [openEmail, setOpenEmail] = useState(null);
 
   const unreadEmails = emails.filter(email => !email.read)
   const starredEmails = emails.filter(email => email.starred)
-
-  const toggleStar = targetEmail => {
-    const updatedEmails = emails =>
-      emails.map(email =>
-        email.id === targetEmail.id
-          ? { ...email, starred: !email.starred }
-          : email
-      )
-    setEmails(updatedEmails)
-  }
-
-  const toggleRead = targetEmail => {
-    const updatedEmails = emails =>
-      emails.map(email =>
-        email.id === targetEmail.id ? { ...email, read: !email.read } : email
-      )
-    setEmails(updatedEmails)
-  }
-
   let filteredEmails = emails
+
+  if(search != ""){
+    filteredEmails = emails.filter( email => email.title.toLocaleLowerCase()
+      .includes(search.toLocaleLowerCase()))
+  }
 
   if (hideRead) filteredEmails = getReadEmails(filteredEmails)
 
@@ -43,6 +33,8 @@ function App() {
 
   return (
     <div className="app">
+      
+      {/* Header */}
       <header className="header">
         <div className="left-menu">
           <svg className="menu-icon" focusable="false" viewBox="0 0 24 24">
@@ -56,9 +48,11 @@ function App() {
         </div>
 
         <div className="search">
-          <input className="search-bar" placeholder="Search mail" />
+          <input className="search-bar" placeholder="Search mail" onChange={e => setSearch(e.target.value)} value={search}/>
         </div>
       </header>
+
+      {/* Menu */}
       <nav className="left-menu">
         <ul className="inbox-list">
           <li
@@ -87,35 +81,15 @@ function App() {
           </li>
         </ul>
       </nav>
-      <main className="emails">
-        <ul>
-          {filteredEmails.map((email, index) => (
-            <li
-              key={index}
-              className={`email ${email.read ? 'read' : 'unread'}`}
-            >
-              <div className="select">
-                <input
-                  className="select-checkbox"
-                  type="checkbox"
-                  checked={email.read}
-                  onChange={() => toggleRead(email)}
-                />
-              </div>
-              <div className="star">
-                <input
-                  className="star-checkbox"
-                  type="checkbox"
-                  checked={email.starred}
-                  onChange={() => toggleStar(email)}
-                />
-              </div>
-              <div className="sender">{email.sender}</div>
-              <div className="title">{email.title}</div>
-            </li>
-          ))}
-        </ul>
-      </main>
+
+      {/* Email list */}
+      {openEmail == null ?(<EmailList
+      filteredEmails={filteredEmails}
+      setEmails= {setEmails}
+      setOpenEmail={setOpenEmail}/>)
+
+      :( <EmailView openEmail={openEmail} goBack={() =>setOpenEmail(null)} ></EmailView>)}
+      
     </div>
   )
 }
