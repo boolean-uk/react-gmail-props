@@ -1,8 +1,8 @@
 import { useState } from 'react'
-
 import initialEmails from './data/emails'
-
 import './styles/App.css'
+import Emails from './components/Emails'
+import EmailDetail from './components/EmailDetail'
 
 const getReadEmails = emails => emails.filter(email => !email.read)
 
@@ -12,6 +12,9 @@ function App() {
   const [emails, setEmails] = useState(initialEmails)
   const [hideRead, setHideRead] = useState(false)
   const [currentTab, setCurrentTab] = useState('inbox')
+  const [searchQuery, setSearchQuery] = useState('') 
+  const [openedEmail, setOpenedEmail] = useState(null)
+  const [sortBy, setSortBy] = useState('newest')
 
   const unreadEmails = emails.filter(email => !email.read)
   const starredEmails = emails.filter(email => email.starred)
@@ -34,12 +37,46 @@ function App() {
     setEmails(updatedEmails)
   }
 
+  const openEmail = email => {
+    setOpenedEmail(email)
+  }
+
+  const toggleAllRead = () => {
+    const allRead = emails.every(email => email.read)
+    const updatedEmails = emails.map(email => ({ ...email, read: !allRead }))
+    setEmails(updatedEmails)
+  }
+
+  // filtering
   let filteredEmails = emails
 
   if (hideRead) filteredEmails = getReadEmails(filteredEmails)
 
   if (currentTab === 'starred')
     filteredEmails = getStarredEmails(filteredEmails)
+
+  // search filter for emails by title
+  if (searchQuery) {
+    filteredEmails = filteredEmails.filter(email =>
+      email.title.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+  }
+
+  // sorting
+  if (sortBy === "newest") {
+    filteredEmails = [...filteredEmails].sort(
+      (a, b) => new Date(b.date) - new Date(a.date)
+    )
+  } 
+  else if (sortBy === "oldest") {
+    filteredEmails = [...filteredEmails].sort(
+      (a, b) => new Date(a.date) - new Date(b.date)
+    )
+  } else if (sortBy === "starred") {
+    filteredEmails = [...filteredEmails].sort(
+      (a, b) => b.starred - a.starred
+    )
+  }
 
   return (
     <div className="app">
@@ -56,7 +93,19 @@ function App() {
         </div>
 
         <div className="search">
-          <input className="search-bar" placeholder="Search mail" />
+          <input className="search-bar" placeholder="Search mail" onChange = {e => setSearchQuery(e.target.value)} value = {searchQuery} />
+        </div>
+
+        <div className="sort">
+          <select 
+            value={sortBy} 
+            onChange={(e) => setSortBy(e.target.value)}
+            className="sort-dropdown"
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="starred">Starred</option>
+          </select>
         </div>
       </header>
       <nav className="left-menu">
@@ -65,19 +114,19 @@ function App() {
             className={`item ${currentTab === 'inbox' ? 'active' : ''}`}
             onClick={() => setCurrentTab('inbox')}
           >
-            <span className="label">Inbox</span>
+            <span className="label"><strong>Inbox</strong></span>
             <span className="count">{unreadEmails.length}</span>
           </li>
           <li
             className={`item ${currentTab === 'starred' ? 'active' : ''}`}
             onClick={() => setCurrentTab('starred')}
           >
-            <span className="label">Starred</span>
+            <span className="label"><strong>Starred</strong></span>
             <span className="count">{starredEmails.length}</span>
           </li>
 
           <li className="item toggle">
-            <label htmlFor="hide-read">Hide read</label>
+            <label htmlFor="hide-read"><strong>Hide read</strong></label>
             <input
               id="hide-read"
               type="checkbox"
@@ -85,36 +134,28 @@ function App() {
               onChange={e => setHideRead(e.target.checked)}
             />
           </li>
+          <li className="item toggle">
+            <button className="mark-all-button" onClick={() => { toggleAllRead() }}>
+              {emails.every(email => email.read) ? "Mark all as unread" : "Mark all asread"}
+            </button>
+          </li>
         </ul>
       </nav>
       <main className="emails">
-        <ul>
-          {filteredEmails.map((email, index) => (
-            <li
-              key={index}
-              className={`email ${email.read ? 'read' : 'unread'}`}
-            >
-              <div className="select">
-                <input
-                  className="select-checkbox"
-                  type="checkbox"
-                  checked={email.read}
-                  onChange={() => toggleRead(email)}
-                />
-              </div>
-              <div className="star">
-                <input
-                  className="star-checkbox"
-                  type="checkbox"
-                  checked={email.starred}
-                  onChange={() => toggleStar(email)}
-                />
-              </div>
-              <div className="sender">{email.sender}</div>
-              <div className="title">{email.title}</div>
-            </li>
-          ))}
-        </ul>
+        {/* If an email is opened, show the detail. Otherwise, show the Emails component. */}
+        {openedEmail ? (
+          <EmailDetail
+            email={openedEmail}
+            onBack={() => setOpenedEmail(null)}
+          />
+        ) : (
+          <Emails
+            emails={filteredEmails}
+            onToggleRead={toggleRead}
+            onToggleStar={toggleStar}
+            onOpenEmail={openEmail}
+          />
+        )}
       </main>
     </div>
   )
